@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.230" timestamp="2026-12-24T16:22:47.898517+05:00" hostname="rtx4050"><testcase classname="tests.test_live_api" name="test_real_recognition_and_grading[groq]" time="2.987"><failure message="AssertionError: assert ('none' == 'ai'&#10;  &#10;  - ai&#10;  + none)">provider = 'groq'
+python_quiz = Test(title='Основы программирования на Python', subject='', description='', id=1, created_at='2026-12-24 16:22:48', up..., что программа продолжает работу | 1', position=8, id=8, test_id=1)], question_count=8, max_score=13.0, works_count=0)
+
+    @pytest.mark.parametrize("provider", list(config.PROVIDERS))
+    def test_real_recognition_and_grading(provider, python_quiz):
+        info = config.PROVIDERS[provider]
+        key = (KEYS.get(info["env"]) or "").strip()
+        if not key:
+            pytest.skip(f"нет ключа {info['env']} в файле .env")
+        ai = AIService(provider, info["models"][0], key)
+        ai.check_connection()
+        photo = process_image(config.SAMPLES_DIR / "работа_1_аккуратная.jpg")
+        answers = ai.recognize(photo.jpeg, python_quiz.questions)
+        for q, a in zip(python_quiz.questions, answers):
+            print(f"{q.position}. «{a.text}» уверенность {a.confidence:.0%}")
+        for q, a, expected in zip(python_quiz.questions, answers, EXPECTED):
+            if q.options:
+                assert parse_letters(a.text, q) == parse_letters(expected, q)
+            else:
+                assert normalize(a.text) == normalize(expected)
+        checked = AnswerChecker(config.DEFAULT_SETTINGS).check_work(python_quiz.questions, answers, ai)
+        for item in checked[6:]:
+            print(item.points, item.explanation)
+&gt;           assert item.method == "ai" and item.points &gt;= 2
+E           AssertionError: assert ('none' == 'ai'
+E             
+E             - ai
+E             + none)
+
+tests\test_live_api.py:40: AssertionError</failure></testcase></testsuite></testsuites>
